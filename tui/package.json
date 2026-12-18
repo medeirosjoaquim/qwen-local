@@ -1,0 +1,18 @@
+{
+  "name": "qwen-tui",
+  "private": true,
+  "type": "module",
+  "description": "Terminal chat for the local llama.cpp server in the parent folder (any GGUF model)",
+  "scripts": {
+    "start": "node main.ts",
+    "build": "PATH=\"$PWD/toolchain/usr/lib/llvm-21/bin:$PATH\" tui build main.ts -o qwen-chat && sha256sum app.ts llama.ts main.ts > qwen-chat.sources",
+    "check": "PATH=\"$PWD/toolchain/usr/lib/llvm-21/bin:$PATH\" tui check main.ts",
+    "snapshot": "node snapshot.ts"
+  },
+  "dependencies": {
+    "tui": "^0.5.3"
+  },
+  "devDependencies": {
+    "@types/node": "*"
+  }
+}

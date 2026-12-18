@@ -1,0 +1,66 @@
+# Everything big or machine-specific is downloaded or generated at runtime and stays out of git.
+# Only the scripts, the chat template and the TUI sources are tracked. See README.md.
+
+# ---- llama.cpp: prebuilt binaries (hundreds of MB, per platform/GPU) -----------------------
+llama.cpp/
+
+# ---- models -----------------------------------------------------------------------------------
+models/
+*.gguf
+*.gguf.part
+*.gguf.split-*
+*.safetensors
+
+# ---- Python (the venv for the `hf` CLI) -------------------------------------------------------
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.ipynb_checkpoints/
+
+# ---- Node / the TUI ---------------------------------------------------------------------------
+node_modules/
+tui/node_modules/
+tui/qwen-chat
+tui/qwen-chat.sources
+tui/icudt*.dat
+tui/toolchain/
+*.node
+*.o
+
+# ---- caches (Hugging Face, llama.cpp, CUDA JIT) -----------------------------------------------
+hf/
+.cache/
+.nv/
+
+# ---- runtime state: logs, PID files, saved chats, per-machine server config ------------------
+logs/
+run/
+sessions/
+server.json
+*.log
+*.pid
+
+# ---- downloaded archives dropped in the folder ------------------------------------------------
+*.tar.gz
+*.tgz
+*.zip
+
+# ---- secrets ----------------------------------------------------------------------------------
+.env
+.env.*
+
+# ---- crashes ----------------------------------------------------------------------------------
+core
+core.*
+*.core
+
+# ---- OS / editors ----------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+.idea/
+.vscode/

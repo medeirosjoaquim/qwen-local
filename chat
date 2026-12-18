@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Terminal chat for the local llama.cpp server (start.sh / stop.sh).
+#   ./chat            runs the native build tui/qwen-chat when it exists and is up to date, otherwise node main.ts
+#                     (first: cd tui && npm install; Node.js 24+; cd tui && npm run build makes the native build)
+DOJO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export DOJO                                   # the app finds start.sh, models/, sessions/ through it
+BIN="$DOJO/tui/qwen-chat"
+# up to date = the sources still hash to what `npm run build` recorded (scriptc caches by content, so mtimes lie)
+if [ -x "$BIN" ] && [ -f "$BIN.sources" ] && (cd "$DOJO/tui" && sha256sum -c --quiet qwen-chat.sources) >/dev/null 2>&1; then
+  exec "$BIN" "$@"
+fi
+[ -x "$BIN" ] && echo "qwen-chat is out of date - running on Node (cd tui && npm run build to rebuild)" >&2
+cd "$DOJO/tui" || exit 1
+[ -d node_modules/tui ] || { echo "TUI dependencies are missing - run: cd tui && npm install" >&2; exit 1; }
+node_ok() { [ -x "$1" ] && [ "$("$1" -p 'process.versions.node.split(".")[0]' 2>/dev/null)" -ge 24 ] 2>/dev/null; }
+NODE=""
+if node_ok "$(command -v node 2>/dev/null)"; then NODE=node
+else
+  for n in $(ls -d "$HOME"/.nvm/versions/node/v[2-9]*/bin/node 2>/dev/null | sort -Vr); do
+    node_ok "$n" && { NODE="$n"; break; }
+  done
+fi
+[ -n "$NODE" ] || { echo "Node.js 24 or newer is required (found: $(node --version 2>/dev/null || echo none))" >&2; exit 1; }
+exec "$NODE" main.ts "$@"
