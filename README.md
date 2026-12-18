@@ -467,7 +467,8 @@ export default {
 
 ### pi
 
-Merge into `~/.pi/agent/models.json` (reload with `/model`):
+Merge into `~/.pi/agent/models.json` (reload with `/model`) — an `openai-completions` endpoint with
+the model listed explicitly:
 
 ```json
 {
@@ -477,6 +478,10 @@ Merge into `~/.pi/agent/models.json` (reload with `/model`):
       "baseUrl": "http://127.0.0.1:8085/v1",
       "api": "openai-completions",
       "apiKey": "local",
+      "compat": {
+        "thinkingFormat": "chat-template",
+        "chatTemplateKwargs": { "enable_thinking": { "$var": "thinking.enabled" } }
+      },
       "models": [
         { "id": "Qwen3.5-4B-Q6_K", "name": "Qwen3.5-4B (local)",
           "reasoning": true, "contextWindow": 32768, "maxTokens": 8192,
@@ -486,6 +491,17 @@ Merge into `~/.pi/agent/models.json` (reload with `/model`):
   }
 }
 ```
+
+- **The `compat` block is what makes thinking work.** The server defaults to no thinking and expects a
+  client to ask for it per request ([Thinking mode](#thinking-mode)); `thinkingFormat: "chat-template"`
+  with `enable_thinking` bound to `thinking.enabled` routes pi's thinking toggle straight into
+  `chat_template_kwargs`. `reasoning: true` alone would only advertise the capability — without the
+  mapping pi would always get no-think answers.
+- `contextWindow` is deliberately under the server's 64k: llama-server rejects any request where
+  prompt + `max_tokens` exceeds the context, and pi's compaction needs headroom — the same reason the
+  TUI gives OpenCode 48k.
+- The model id is the GGUF file name without `.gguf` (`GET /v1/models`). Any other model started with
+  `start.sh` works under the same provider once added to `models`.
 
 ## Updating llama.cpp
 
